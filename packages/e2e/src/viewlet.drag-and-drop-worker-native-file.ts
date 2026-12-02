@@ -16,13 +16,20 @@ export const test = async ({
   await Workspace.setUri(tmpDir)
   const opfsRoot = await navigator.storage.getDirectory()
   const fileHandle = await opfsRoot.getFileHandle('native-dropped.txt', { create: true })
-  const writable = await fileHandle.createWritable({ keepExistingData: false })
-  await writable.write('native file')
-  await writable.close()
-  const file = await fileHandle.getFile()
-  await DragAndDrop.dropOnExplorer([{ file, fileSystemHandle: fileHandle, kind: 'file', type: file.type }], 0, 0)
+  try {
+    const writable = await fileHandle.createWritable({ keepExistingData: false })
+    try {
+      await writable.write('native file')
+    } finally {
+      await writable.close()
+    }
+    const file = await fileHandle.getFile()
+    await DragAndDrop.dropOnExplorer([{ file, fileSystemHandle: fileHandle, kind: 'file', type: file.type }], 0, 0)
 
-  const droppedFile = Locator('.TreeItem[aria-label="native-dropped.txt"]')
-  await expect(droppedFile).toBeVisible()
-  await FileSystem.shouldHaveFile(`${tmpDir}/native-dropped.txt`, 'native file')
+    const droppedFile = Locator('.TreeItem[aria-label="native-dropped.txt"]')
+    await expect(droppedFile).toBeVisible()
+    await FileSystem.shouldHaveFile(`${tmpDir}/native-dropped.txt`, 'native file')
+  } finally {
+    await opfsRoot.removeEntry('native-dropped.txt')
+  }
 }

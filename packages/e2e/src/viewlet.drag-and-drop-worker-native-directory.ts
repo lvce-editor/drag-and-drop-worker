@@ -13,14 +13,21 @@ export const test = async ({
   await Workspace.close()
   const opfsRoot = await navigator.storage.getDirectory()
   const directoryHandle = await opfsRoot.getDirectoryHandle('native-workspace', { create: true })
-  const nestedFileHandle = await directoryHandle.getFileHandle('inside.txt', { create: true })
-  const writable = await nestedFileHandle.createWritable({ keepExistingData: false })
-  await writable.write('inside')
-  await writable.close()
-  await DragAndDrop.dropOnExplorer([{ fileSystemHandle: directoryHandle, kind: 'file', type: '' }], 5000, 5000)
+  try {
+    const nestedFileHandle = await directoryHandle.getFileHandle('inside.txt', { create: true })
+    const writable = await nestedFileHandle.createWritable({ keepExistingData: false })
+    try {
+      await writable.write('inside')
+    } finally {
+      await writable.close()
+    }
+    await DragAndDrop.dropOnExplorer([{ fileSystemHandle: directoryHandle, kind: 'file', type: '' }], 5000, 5000)
 
-  const welcomeMessage = Locator('.Explorer .WelcomeMessage')
-  const nestedFile = Locator('.TreeItem[aria-label="inside.txt"]')
-  await expect(welcomeMessage).toBeHidden()
-  await expect(nestedFile).toBeVisible()
+    const welcomeMessage = Locator('.Explorer .WelcomeMessage')
+    const nestedFile = Locator('.TreeItem[aria-label="inside.txt"]')
+    await expect(welcomeMessage).toBeHidden()
+    await expect(nestedFile).toBeVisible()
+  } finally {
+    await opfsRoot.removeEntry('native-workspace', { recursive: true })
+  }
 }
