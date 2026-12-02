@@ -1,8 +1,15 @@
-import type { Test } from '@lvce-editor/test-with-playwright'
+import type { TestApi } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.drag-and-drop-worker-uri-list'
 
-export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test = async ({
+  DragAndDrop,
+  expect,
+  FileSystem,
+  Locator,
+  Main,
+  Workspace,
+}: Pick<TestApi, 'DragAndDrop' | 'expect' | 'FileSystem' | 'Locator' | 'Main' | 'Workspace'>): Promise<void> => {
   const tmpDir = await FileSystem.getTmpDir()
   const first = `${tmpDir}/first-dropped.txt`
   const second = `${tmpDir}/second-dropped.txt`
@@ -10,11 +17,9 @@ export const test: Test = async ({ Command, DragAndDrop, expect, FileSystem, Loc
     { content: 'first', uri: first },
     { content: 'second', uri: second },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.closeAllEditors()
-  const dropId = await DragAndDrop.createDropSession([{ kind: 'string', type: 'text/uri-list', value: `# ignored\r\n${first}\n${second}` }])
-
-  await Command.execute('Main.handleDrop', dropId)
+  await DragAndDrop.dropOnMain([{ kind: 'string', type: 'text/uri-list', value: `# ignored\r\n${first}\n${second}` }])
 
   const tabs = Locator('.MainTab')
   const firstTab = Locator('.MainTab[title$="first-dropped.txt"]')
