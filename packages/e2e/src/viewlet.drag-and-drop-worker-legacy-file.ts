@@ -1,16 +1,21 @@
-import type { Test } from '@lvce-editor/test-with-playwright'
+import type { TestApi } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.drag-and-drop-worker-legacy-file'
 
 export const skip = ['webkit'] as const
 
-export const test: Test = async ({ Command, DragAndDrop, Editor, expect, Locator, Main }) => {
+export const test = async ({
+  DragAndDrop,
+  Editor,
+  expect,
+  Locator,
+  Main,
+}: Pick<TestApi, 'DragAndDrop' | 'Editor' | 'expect' | 'Locator' | 'Main'>): Promise<void> => {
   const content = 'legacy file dropped from Firefox'
   const file = new File([content], 'legacy-dropped.txt', { type: 'text/plain' })
-  const dropId = await DragAndDrop.createDropSession([{ file, kind: 'file', type: file.type }])
   await Main.closeAllEditors()
 
-  await Command.execute('Main.handleDrop', dropId)
+  await DragAndDrop.dropOnMain([{ file, kind: 'file', type: file.type }])
 
   const tab = Locator('.MainTab[title$="legacy-dropped.txt"]')
   const editor = Locator('.Editor')
