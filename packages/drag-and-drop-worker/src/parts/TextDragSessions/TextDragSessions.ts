@@ -1,9 +1,8 @@
 import type { TextDragData } from '../TextDragData/TextDragData.ts'
 
 const sessions = new Map<number, TextDragData>()
-const state = {
-  nextSessionId: 1,
-}
+const state: { nextSessionId: number } = Object.create(null)
+state.nextSessionId = 1
 
 const clone = (data: TextDragData): TextDragData => {
   return {
