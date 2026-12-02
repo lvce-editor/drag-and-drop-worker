@@ -11,6 +11,7 @@
     "@lvce-editor/server": "0.121.22"
   },
   "devDependencies": {
+    "@lvce-editor/test-worker": "17.33.0",
     "@types/node": "^26.1.1"
   }
 }
