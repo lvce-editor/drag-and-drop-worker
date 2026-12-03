@@ -34,7 +34,7 @@ export const resolveDroppedItems = async (
       uris.push(file.uri)
     }
   }
-  if (uris.length === 0 && hasChromiumDragId) {
+  if (hasChromiumDragId && uris.length === 0) {
     uris.push(...(await getRetainedUris()))
   }
   return { files, strings, uris }
