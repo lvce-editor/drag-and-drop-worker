@@ -2,6 +2,7 @@ import type { TestApi } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.drag-and-drop-worker-legacy-file'
 
+// This fixture exercises the legacy file payload used by the Firefox and Chromium scenarios.
 export const skip = ['webkit'] as const
 
 export const test = async ({

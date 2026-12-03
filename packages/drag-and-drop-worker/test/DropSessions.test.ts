@@ -14,7 +14,7 @@ test('resolves ordered browser drop data by drop id', async () => {
         { index: 0, kind: 'string', type: 'text/uri-list', value: 'file:///workspace/readme.md' },
         { file, index: 1, kind: 'file', name: 'legacy.txt', type: 'text/plain' },
         { fileSystemHandle: handle, index: 3, kind: 'file', name: 'src', type: '' },
-      ] as any
+      ] as unknown
     },
     'FileSystem.writeFile'() {},
     'PersistentFileHandle.addHandle'() {},
@@ -59,7 +59,7 @@ test('resolves ordered browser drop data by drop id', async () => {
 test('returns only uris for a URI consumer', async () => {
   const mockRpc = registerMockRpc(RpcId.RendererProcess, {
     'DropData.get'() {
-      return [{ index: 0, kind: 'string', type: 'text/uri-list', value: 'file:///workspace/notes.txt' }] as any
+      return [{ index: 0, kind: 'string', type: 'text/uri-list', value: 'file:///workspace/notes.txt' }] as unknown
     },
   })
 
@@ -91,7 +91,7 @@ test('uses Electron paths supplied by the renderer', async () => {
           name: 'notes.txt',
           type: 'text/plain',
         },
-      ] as any
+      ] as unknown
     },
   })
 
@@ -116,7 +116,7 @@ test('uses Electron paths for legacy files without handles', async () => {
           name: 'legacy.txt',
           type: 'text/plain',
         },
-      ] as any
+      ] as unknown
     },
   })
 
@@ -136,7 +136,7 @@ test('requests only native files for a file consumer', async () => {
         { file: first, index: 0, kind: 'file', name: 'first.txt', type: 'text/plain' },
         { index: 1, kind: 'file', name: 'folder', type: '' },
         { file: second, index: 2, kind: 'file', name: 'second.txt', type: 'text/plain' },
-      ] as any
+      ] as unknown
     },
   })
 

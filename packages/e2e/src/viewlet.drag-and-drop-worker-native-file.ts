@@ -2,6 +2,7 @@ import type { TestApi } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.drag-and-drop-worker-native-file'
 
+// The native file fixture depends on file-system handles in drag payloads, which WebKit does not expose.
 export const skip = ['webkit'] as const
 
 export const test = async ({
