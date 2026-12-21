@@ -21,7 +21,7 @@ test('creates sequential text drag session ids', () => {
 test('takes text drag data once', () => {
   const sessionId = createTextDrag(textDrag)
 
-  expect(takeTextDrag(sessionId)).toEqual(textDrag)
+  expect(takeTextDrag(sessionId)).toStrictEqual(textDrag)
   expect(takeTextDrag(sessionId)).toBeUndefined()
 })
 
@@ -32,7 +32,7 @@ test('retains multiline text exactly', () => {
     text: 'first\nsecond',
   }
 
-  expect(takeTextDrag(createTextDrag(data))).toEqual(data)
+  expect(takeTextDrag(createTextDrag(data))).toStrictEqual(data)
 })
 
 test('stores an immutable snapshot of the drag data', () => {
@@ -40,7 +40,7 @@ test('stores an immutable snapshot of the drag data', () => {
   const sessionId = createTextDrag(mutableData)
   mutableData.text = 'changed'
 
-  expect(takeTextDrag(sessionId)).toEqual(textDrag)
+  expect(takeTextDrag(sessionId)).toStrictEqual(textDrag)
 })
 
 test('returns a copy of the stored drag data', () => {
@@ -48,7 +48,7 @@ test('returns a copy of the stored drag data', () => {
   const result = takeTextDrag(sessionId) as { text: string }
   result.text = 'changed'
 
-  expect(result).toEqual({ ...textDrag, text: 'changed' })
+  expect(result).toStrictEqual({ ...textDrag, text: 'changed' })
 })
 
 test('discards text drag data', () => {

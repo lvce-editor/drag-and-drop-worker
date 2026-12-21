@@ -11,7 +11,7 @@ const resolve = (items: readonly DroppedItem[], itemIds: readonly number[], isEl
 }
 
 test('returns empty grouped data when nothing was dropped', async () => {
-  await expect(resolve([], [])).resolves.toEqual({ files: [], strings: [], uris: [] })
+  await expect(resolve([], [])).resolves.toStrictEqual({ files: [], strings: [], uris: [] })
 })
 
 test('recognizes only file system handle shaped values', () => {
@@ -32,7 +32,7 @@ test('groups uri lists and strings', async () => {
       ],
       [1, 2],
     ),
-  ).resolves.toEqual({ files: [], strings: ['plain text'], uris: ['file:///one', 'file:///two'] })
+  ).resolves.toStrictEqual({ files: [], strings: ['plain text'], uris: ['file:///one', 'file:///two'] })
 })
 
 test('does not request retained data when a Chromium drag also contains a uri', async () => {
@@ -50,8 +50,8 @@ test('does not request retained data when a Chromium drag also contains a uri', 
       ],
       [1, 2],
     ),
-  ).resolves.toEqual({ files: [], strings: [], uris: ['file:///workspace/notes.txt'] })
-  expect(mockRpc.invocations).toEqual([])
+  ).resolves.toStrictEqual({ files: [], strings: [], uris: ['file:///workspace/notes.txt'] })
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('persists browser file handles and returns html uris', async () => {
@@ -69,7 +69,7 @@ test('persists browser file handles and returns html uris', async () => {
     [7, 9],
   )
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     files: [
       { handle: fileHandle, kind: 'file', name: 'notes.txt', path: '', uri: 'html:///dropped-files/21/7/notes.txt' },
       { handle: directoryHandle, kind: 'directory', name: 'src', path: '', uri: 'html:///dropped-files/21/9/src/' },
@@ -77,7 +77,7 @@ test('persists browser file handles and returns html uris', async () => {
     strings: [],
     uris: ['html:///dropped-files/21/7/notes.txt', 'html:///dropped-files/21/9/src/'],
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['PersistentFileHandle.addHandle', 'html:///dropped-files/21/7/notes.txt', fileHandle],
     ['PersistentFileHandle.addHandle', 'html:///dropped-files/21/9/src/', directoryHandle],
   ])
@@ -89,12 +89,12 @@ test('persists a raw browser file handle', async () => {
     'PersistentFileHandle.addHandle'() {},
   })
 
-  await expect(resolve([fileHandle], [7])).resolves.toEqual({
+  await expect(resolve([fileHandle], [7])).resolves.toStrictEqual({
     files: [{ handle: fileHandle, kind: 'file', name: 'notes.txt', path: '', uri: 'html:///dropped-files/21/7/notes.txt' }],
     strings: [],
     uris: ['html:///dropped-files/21/7/notes.txt'],
   })
-  expect(mockRpc.invocations).toEqual([['PersistentFileHandle.addHandle', 'html:///dropped-files/21/7/notes.txt', fileHandle]])
+  expect(mockRpc.invocations).toStrictEqual([['PersistentFileHandle.addHandle', 'html:///dropped-files/21/7/notes.txt', fileHandle]])
 })
 
 test('resolves electron paths from native files', async () => {
@@ -106,12 +106,12 @@ test('resolves electron paths from native files', async () => {
     },
   })
 
-  await expect(resolve([{ file: nativeFile, kind: 'file', type: 'text/plain', value: handle }], [1], true)).resolves.toEqual({
+  await expect(resolve([{ file: nativeFile, kind: 'file', type: 'text/plain', value: handle }], [1], true)).resolves.toStrictEqual({
     files: [{ handle, kind: 'file', name: 'notes.txt', path: '/tmp/notes.txt', uri: 'file:///tmp/notes.txt' }],
     strings: [],
     uris: ['file:///tmp/notes.txt'],
   })
-  expect(mockRpc.invocations).toEqual([['FileSystemHandle.getFilePathElectron', nativeFile]])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystemHandle.getFilePathElectron', nativeFile]])
 })
 
 test('uses electron paths resolved before files cross the worker boundary', async () => {
@@ -123,12 +123,14 @@ test('uses electron paths resolved before files cross the worker boundary', asyn
     },
   })
 
-  await expect(resolve([{ file: nativeFile, kind: 'file', path: '/tmp/notes.txt', type: 'text/plain', value: handle }], [1], true)).resolves.toEqual({
+  await expect(
+    resolve([{ file: nativeFile, kind: 'file', path: '/tmp/notes.txt', type: 'text/plain', value: handle }], [1], true),
+  ).resolves.toStrictEqual({
     files: [{ handle, kind: 'file', name: 'notes.txt', path: '/tmp/notes.txt', uri: 'file:///tmp/notes.txt' }],
     strings: [],
     uris: ['file:///tmp/notes.txt'],
   })
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('resolves legacy electron files', async () => {
@@ -139,7 +141,7 @@ test('resolves legacy electron files', async () => {
     },
   })
 
-  await expect(resolve([{ kind: 'file-legacy', type: 'text/plain', value: nativeFile }], [1], true)).resolves.toEqual({
+  await expect(resolve([{ kind: 'file-legacy', type: 'text/plain', value: nativeFile }], [1], true)).resolves.toStrictEqual({
     files: [{ handle: undefined, kind: 'file', name: 'legacy.txt', path: 'C:\\tmp\\legacy.txt', uri: 'file:///C:/tmp/legacy.txt' }],
     strings: [],
     uris: ['file:///C:/tmp/legacy.txt'],
@@ -158,7 +160,7 @@ test('uses retained uri data for an opaque Chromium drag id', async () => {
     },
   })
 
-  await expect(resolve([{ kind: 'string', type: 'chromium/x-drag-id', value: '8B1BC632EA890FDD4BDB7705EF0231B0' }], [1])).resolves.toEqual({
+  await expect(resolve([{ kind: 'string', type: 'chromium/x-drag-id', value: '8B1BC632EA890FDD4BDB7705EF0231B0' }], [1])).resolves.toStrictEqual({
     files: [],
     strings: [],
     uris: ['file:///workspace/one.txt', 'file:///workspace/two.txt'],
@@ -172,7 +174,7 @@ test('returns no retained uris when drag data is unavailable', async () => {
     },
   })
 
-  await expect(resolve([{ kind: 'string', type: '', value: '8B1BC632EA890FDD4BDB7705EF0231B0' }], [1])).resolves.toEqual({
+  await expect(resolve([{ kind: 'string', type: '', value: '8B1BC632EA890FDD4BDB7705EF0231B0' }], [1])).resolves.toStrictEqual({
     files: [],
     strings: [],
     uris: [],
@@ -185,19 +187,19 @@ test('copies legacy browser files to memory and returns their uri', async () => 
     'FileSystem.writeFile'() {},
   })
 
-  await expect(resolve([{ kind: 'file-legacy', type: 'text/plain', value: nativeFile }], [1])).resolves.toEqual({
+  await expect(resolve([{ kind: 'file-legacy', type: 'text/plain', value: nativeFile }], [1])).resolves.toStrictEqual({
     files: [{ handle: undefined, kind: 'file', name: 'legacy.txt', path: '', uri: 'memfs:///dropped-files/21/1/legacy.txt' }],
     strings: [],
     uris: ['memfs:///dropped-files/21/1/legacy.txt'],
   })
-  expect(mockRpc.invocations).toEqual([['FileSystem.writeFile', 'memfs:///dropped-files/21/1/legacy.txt', 'content']])
+  expect(mockRpc.invocations).toStrictEqual([['FileSystem.writeFile', 'memfs:///dropped-files/21/1/legacy.txt', 'content']])
 })
 
 test.each([
   ['browser', false],
   ['Electron', true],
 ] as const)('returns an empty %s file entry when no file is available', async (_name, isElectron) => {
-  await expect(resolve([{ kind: 'file', type: 'text/plain', value: {} as FileSystemFileHandle }], [1], isElectron)).resolves.toEqual({
+  await expect(resolve([{ kind: 'file', type: 'text/plain', value: {} as FileSystemFileHandle }], [1], isElectron)).resolves.toStrictEqual({
     files: [{ handle: undefined, kind: 'file', name: '', path: '', uri: '' }],
     strings: [],
     uris: [],
