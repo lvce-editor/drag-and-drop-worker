@@ -22,7 +22,7 @@ test('resolves ordered browser drop data by drop id', async () => {
 
   const result = await getDroppedItemsByDropId(17, false)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     files: [
       {
         handle: undefined,
@@ -42,7 +42,7 @@ test('resolves ordered browser drop data by drop id', async () => {
     strings: [],
     uris: ['file:///workspace/readme.md', 'memfs:///dropped-files/17/1/legacy.txt', 'html:///dropped-files/17/3/src/'],
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'DropData.get',
       17,
@@ -63,8 +63,8 @@ test('returns only uris for a URI consumer', async () => {
     },
   })
 
-  await expect(getDroppedUrisByDropId(9, true)).resolves.toEqual(['file:///workspace/notes.txt'])
-  expect(mockRpc.invocations).toEqual([
+  await expect(getDroppedUrisByDropId(9, true)).resolves.toStrictEqual(['file:///workspace/notes.txt'])
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'DropData.get',
       9,
@@ -95,7 +95,7 @@ test('uses Electron paths supplied by the renderer', async () => {
     },
   })
 
-  await expect(getDroppedItemsByDropId(4, true)).resolves.toEqual({
+  await expect(getDroppedItemsByDropId(4, true)).resolves.toStrictEqual({
     files: [{ handle, kind: 'file', name: 'notes.txt', path: '/tmp/notes.txt', uri: 'file:///tmp/notes.txt' }],
     strings: [],
     uris: ['file:///tmp/notes.txt'],
@@ -120,7 +120,7 @@ test('uses Electron paths for legacy files without handles', async () => {
     },
   })
 
-  await expect(getDroppedItemsByDropId(8, true)).resolves.toEqual({
+  await expect(getDroppedItemsByDropId(8, true)).resolves.toStrictEqual({
     files: [{ handle: undefined, kind: 'file', name: 'legacy.txt', path: '/tmp/legacy.txt', uri: 'file:///tmp/legacy.txt' }],
     strings: [],
     uris: ['file:///tmp/legacy.txt'],
@@ -140,8 +140,8 @@ test('requests only native files for a file consumer', async () => {
     },
   })
 
-  await expect(getDroppedFilesByDropId(13)).resolves.toEqual([first, second])
-  expect(mockRpc.invocations).toEqual([['DropData.get', 13, { formats: ['file'], includeElectronFilePaths: false }]])
+  await expect(getDroppedFilesByDropId(13)).resolves.toStrictEqual([first, second])
+  expect(mockRpc.invocations).toStrictEqual([['DropData.get', 13, { formats: ['file'], includeElectronFilePaths: false }]])
 })
 
 test('discards a drop without requesting any representation', async () => {
@@ -152,5 +152,5 @@ test('discards a drop without requesting any representation', async () => {
   })
 
   await discardDrop(12)
-  expect(mockRpc.invocations).toEqual([['DropData.get', 12, { formats: [], includeElectronFilePaths: false }]])
+  expect(mockRpc.invocations).toStrictEqual([['DropData.get', 12, { formats: [], includeElectronFilePaths: false }]])
 })
